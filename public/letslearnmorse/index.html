@@ -29,8 +29,8 @@
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/css/main.css?v=21" />
-    <script type="module" src="assets/js/app.js?v=21"></script>
+    <link rel="stylesheet" href="assets/css/main.css?v=22" />
+    <script type="module" src="assets/js/app.js?v=22"></script>
 
     <script type="application/ld+json">
       {
@@ -84,6 +84,7 @@
               <p class="cta-note" id="cta-note">About 15 minutes. Turn your sound on.</p>
             </div>
             <p class="progress-line" id="progress-line" hidden></p>
+            <p class="progress-line" id="carry-on" hidden>Already playing on another device? <button class="link-btn" type="button" data-open-settings>Carry on here</button></p>
           </div>
           <div class="city-map" id="city-map" role="region" aria-label="Course map: 21 days in three buildings"></div>
         </div>
@@ -126,7 +127,7 @@
       </section>
 
       <footer class="site-footer">
-        <p>Made by <a href="https://vivenkumarxr.com/">vivenkumarXR</a></p>
+        <p>Made by <a href="https://vivenkumarxr.com/">vivenkumarXR</a>. <a href="privacy/">Privacy note</a></p>
         <p id="saved-note">Your progress is saved in this browser.</p>
       </footer>
     </main>
@@ -153,15 +154,16 @@
           <input class="switch" type="checkbox" id="set-lamp" />
         </div>
         <div class="setting setting-col" id="cloud-setting" hidden>
-          <p>Your save code</p>
-          <small>Use it to carry on with your progress on another device. Keep it secret, like a password.</small>
-          <div class="code-row"><code id="save-code"></code><button class="btn btn-ghost btn-small" type="button" id="copy-code">Copy</button></div>
-          <label for="load-code">Carry on from another device</label>
+          <div class="save-slot" id="link-slot"></div>
+          <label for="load-code">Already playing on another device?<small>Paste its save link or code to carry on here.</small></label>
           <div class="code-row">
-            <input id="load-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN" maxlength="16" />
-            <button class="btn btn-ghost btn-small" type="button" id="load-btn">Load</button>
+            <input id="load-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN" maxlength="200" />
+            <button class="btn btn-ghost btn-small" type="button" id="load-btn">Open</button>
           </div>
           <p class="cloud-msg" id="cloud-msg" aria-live="polite"></p>
+          <div class="save-slot" id="book-slot"></div>
+          <button class="link-btn" type="button" id="delete-online" hidden>Delete everything saved online</button>
+          <small><a href="privacy/" target="_blank" rel="noopener">Privacy note</a>: what is saved, and why.</small>
         </div>
         <div class="setting">
           <div>
@@ -174,6 +176,15 @@
           <button class="btn btn-primary" value="close">Done</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog class="settings" id="open-save" aria-labelledby="open-save-title">
+      <h2 id="open-save-title">Carry on here?</h2>
+      <p id="open-save-text"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" id="open-save-no">Not now</button>
+        <button class="btn btn-primary" type="button" id="open-save-yes" autofocus>Carry on here</button>
+      </div>
     </dialog>
 
     <noscript>

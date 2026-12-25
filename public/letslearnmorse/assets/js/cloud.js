@@ -1,9 +1,9 @@
 // Let's Learn Morse Code: Blackout
-// Online saving and the leaderboard, through Supabase's REST API.
+// Online saving, the leaderboard and Grandpa's logbook, through Supabase's REST API.
 // Everything here fails quietly: the course always works offline.
 
-import { CLOUD } from "./config.js?v=21";
-import * as store from "./store.js?v=21";
+import { CLOUD } from "./config.js?v=22";
+import * as store from "./store.js?v=22";
 
 export const enabled = () => !!(CLOUD.url && CLOUD.key);
 
@@ -33,24 +33,27 @@ async function rpc(fn, args, timeoutMs = 8000) {
   }
 }
 
+const player = (state) => ({ p_code: state.saveCode, p_name: store.publicName(state), p_progress: store.progress(state) });
+
 let pushing = null;
 
-// Send this player's progress. Safe to call often; only the latest state is sent.
+// Save this player's progress. The database keeps the best of every device and sends it back,
+// so this also brings in days finished somewhere else. Safe to call often.
 export function push(state) {
-  if (!enabled()) return Promise.resolve(false);
+  if (!enabled() || state.cloud.off || (!store.totals(state).done && !state.details)) return Promise.resolve(false);
   if (pushing) return pushing;
-  const t = store.totals(state);
-  pushing = rpc("llmc_save", {
-    p_code: state.saveCode,
-    p_name: store.publicName(state),
-    p_points: Math.min(t.points, 30000),
-    p_stars: Math.min(t.stars, 63),
-    p_days: Math.min(t.done, 21),
-    p_streak: Math.min(store.currentStreak(state), 3650),
-    p_progress: { days: state.days, streak: state.streak, codename: state.codename, tag: state.tag },
-  })
-    .then(() => {
-      state.cloud = { pending: false, last: new Date().toISOString() };
+  const rev = state.cloud.rev;
+  pushing = rpc("llmc_save", player(state))
+    .then((data) => {
+      if (data && data.status === "deleted") {
+        store.goOffline(state);
+        return false;
+      }
+      if (!data || !data.progress) throw new Error("not saved");
+      store.absorb(state, data.progress);
+      state.details = data.details || null;
+      state.cloud.pending = state.cloud.rev !== rev;
+      state.cloud.last = new Date().toISOString();
       store.save(state);
       return true;
     })
@@ -65,17 +68,36 @@ export function push(state) {
   return pushing;
 }
 
-export async function leaderboard(limit = 10) {
-  const rows = await rpc("llmc_leaderboard", { p_limit: limit });
+// An adult signs the logbook. `agreed` is the date of the privacy note they said yes to.
+// The database never sends a name or email back, only a hint like v•••@gmail.com.
+export async function sign(state, { name, email, agreed }) {
+  if (pushing) await pushing;
+  return rpc("llmc_sign", { ...player(state), p_real_name: name, p_email: email, p_agreed: agreed }, 12000);
+}
+
+// Delete the name and email, keep the scores.
+export async function forget(state) {
+  if (pushing) await pushing;
+  return rpc("llmc_forget", { p_code: state.saveCode });
+}
+
+export async function leaderboard(state, limit = 10) {
+  const rows = await rpc("llmc_leaderboard", { p_limit: limit, p_code: state.cloud.last ? state.saveCode : null });
   return Array.isArray(rows) ? rows : [];
 }
 
-export async function rank(code) {
-  const r = await rpc("llmc_rank", { p_code: code });
+export async function rank(state) {
+  const r = await rpc("llmc_rank", { p_code: state.saveCode });
   return typeof r === "number" ? r : null;
 }
 
 // Load progress saved under another device's save code.
 export async function pull(code) {
   return rpc("llmc_load", { p_code: store.cleanCode(code) });
+}
+
+// Delete everything saved online under a save code. `moved` means this device now uses another code.
+export async function remove(code, moved = false) {
+  if (pushing) await pushing;
+  return rpc("llmc_delete", { p_code: code, p_moved: moved });
 }

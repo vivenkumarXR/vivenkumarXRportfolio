@@ -4,7 +4,7 @@
 // A source has a pulsing ring when it's the one to watch, so it's always clear
 // where a signal is coming from.
 
-import { MORSE, label, tokenize } from "./morse.js?v=21";
+import { MORSE, label, tokenize } from "./morse.js?v=22";
 
 let uid = 0;
 const motionOK = () => typeof matchMedia === "undefined" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
