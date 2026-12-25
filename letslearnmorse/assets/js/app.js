@@ -2,11 +2,12 @@
 // The city map, Grandpa's codebook and the lesson player.
 // Plain ES modules, no build step. Made by vivenkumarXR.
 
-import { MORSE, LETTERS, DIGITS, PUNCT, PROSIGNS, vocalize, transmit, sound, Keyer, tokenize, typedSymbols, label, isProsign } from "./morse.js?v=21";
-import * as store from "./store.js?v=21";
-import * as cloud from "./cloud.js?v=21";
-import { ACTS, DAYS, SCRIPTS, TIPS, MEANINGS, TOTAL_DAYS, symbolsBy, mysteriesFor } from "./course.js?v=21";
-import { sceneHost, buildScene, radioEl, torchEl, tapeEl, LIGHT_SOURCES } from "./scenes.js?v=21";
+import { MORSE, LETTERS, DIGITS, PUNCT, PROSIGNS, vocalize, transmit, sound, Keyer, tokenize, typedSymbols, label, isProsign } from "./morse.js?v=22";
+import * as store from "./store.js?v=22";
+import * as cloud from "./cloud.js?v=22";
+import { checkEmail } from "./email.js?v=22";
+import { ACTS, DAYS, SCRIPTS, TIPS, MEANINGS, TOTAL_DAYS, symbolsBy, mysteriesFor } from "./course.js?v=22";
+import { sceneHost, buildScene, radioEl, torchEl, tapeEl, LIGHT_SOURCES } from "./scenes.js?v=22";
 
 const SITE_URL = "https://vivenkumarxr.com/letslearnmorse/";
 const params = new URLSearchParams(location.search);
@@ -303,6 +304,8 @@ function renderCTA() {
   } else {
     line.hidden = true;
   }
+  const carryOn = $("#carry-on");
+  if (carryOn) carryOn.hidden = !cloud.enabled() || !!t.done;
 }
 
 function renderWordmark() {
@@ -404,24 +407,23 @@ async function renderLeaderboard() {
   const note = $("#lb-note");
   note.textContent = "Loading the leaderboard...";
   try {
-    const rows = await cloud.leaderboard(10);
-    const me = store.totals(state).done ? store.publicName(state) : null;
+    const rows = await cloud.leaderboard(state);
     list.replaceChildren(
       ...rows.map((r, i) =>
         h(
           "li",
-          { class: r.name === me ? "is-me" : null },
+          { class: r.me ? "is-me" : null },
           h("span", { class: "lb-rank" }, String(i + 1)),
-          h("span", { class: "lb-name" }, r.name, r.name === me ? h("span", { class: "lb-you" }, " (you)") : null),
+          h("span", { class: "lb-name" }, r.name, r.me ? h("span", { class: "lb-you" }, " (you)") : null),
           h("span", { class: "lb-days" }, `Day ${r.days}`),
           h("span", { class: "lb-pts" }, `${r.points} pts`)
         )
       )
     );
     note.textContent = rows.length ? "" : "No scores yet. Finish Day 1 to be the first on the board!";
-    if (me) {
-      const rk = await cloud.rank(state.saveCode).catch(() => null);
-      if (rk) note.textContent = `You're number ${rk} as ${me}.`;
+    if (state.cloud.last && !state.cloud.off) {
+      const rk = await cloud.rank(state).catch(() => null);
+      if (rk) note.textContent = `You're number ${rk} as ${store.publicName(state)}.`;
     }
   } catch {
     note.textContent = "The leaderboard can't be reached right now. Your progress is still saved on this device.";
@@ -435,7 +437,8 @@ function renderHome() {
   renderCodebook();
   renderLeaderboard();
   const saved = $("#saved-note");
-  if (saved) saved.textContent = cloud.enabled() ? "Your progress is saved on this device and online." : "Your progress is saved in this browser.";
+  const online = cloud.enabled() && state.cloud.last && !state.cloud.off;
+  if (saved) saved.textContent = !online ? "Your progress is saved in this browser." : state.cloud.pending ? "Your progress is saved in this browser. It goes online next time you're connected." : "Your progress is saved in this browser and online.";
 }
 
 // The one big moment: every window goes dark, then the title signals.
@@ -464,6 +467,322 @@ function highlightDay(n) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Save link, and Grandpa's logbook (name and email, both optional)    */
+/* ------------------------------------------------------------------ */
+
+const LOST = "Couldn't reach the server. Your progress is still saved on this device. Try again in a moment.";
+// The date at the top of privacy/index.html. It's stored with every name and email.
+const PRIVACY_NOTE = "2026-12-25";
+
+const smallBtn = (text, onclick, kind = "ghost") => h("button", { class: `btn btn-${kind} btn-small`, type: "button", onclick }, text);
+const privacyLink = () => h("a", { href: "privacy/", target: "_blank", rel: "noopener" }, "privacy note");
+
+let fieldId = 0;
+function field(name, help, attrs) {
+  const id = `field-${++fieldId}`;
+  const input = h("input", { id, "aria-describedby": help ? `${id}-help` : null, ...attrs });
+  return { input, el: h("div", { class: "field" }, h("label", { for: id }, name), input, help ? h("small", { id: `${id}-help` }, help) : null) };
+}
+
+// The player's own save link, to carry on from another phone or computer.
+function linkBox() {
+  const url = `${location.origin}${location.pathname}#save-${store.formatCode(state.saveCode)}`;
+  const msg = h("p", { class: "cloud-msg", role: "status" });
+  const copy = smallBtn("Copy save link", async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      msg.textContent = "Copied. Paste it into a message to yourself.";
+    } catch {
+      msg.textContent = "Copy didn't work. Write down the code instead.";
+    }
+  });
+  const send = navigator.share ? smallBtn("Send it to myself", () => navigator.share({ title: "My BLACKOUT save link", url }).catch(() => {})) : null;
+  return h(
+    "div",
+    { class: "save-slot" },
+    h("div", { class: "controls" }, copy, send),
+    h("p", { class: "save-note" }, "Or use this code: ", h("b", { class: "code-inline" }, store.formatCode(state.saveCode))),
+    msg
+  );
+}
+
+// An adult can leave a name, an email or both. `done(text)` runs once they're saved.
+function signForm(done, skip = null) {
+  const name = field("Your name", null, { type: "text", maxlength: 60, autocomplete: "name", value: state.name || null });
+  const email = field("Your email", null, { type: "email", maxlength: 254, autocomplete: "email", inputmode: "email", spellcheck: "false" });
+  const warn = h("p", { class: "field-warn", role: "status" });
+  email.el.append(warn);
+  const agree = h("input", { type: "checkbox", id: `field-${++fieldId}` });
+  const msg = h("p", { class: "cloud-msg", role: "status" });
+  const go = smallBtn("Sign", null, "primary");
+  let accepted = "";
+  let busy = false;
+
+  const clearWarn = () => {
+    warn.replaceChildren();
+    email.input.removeAttribute("aria-invalid");
+    go.textContent = "Sign";
+  };
+  const showWarn = (r) => {
+    email.input.setAttribute("aria-invalid", "true");
+    warn.replaceChildren(r.message);
+    if (r.suggestion) {
+      const use = h("button", { class: "link-btn", type: "button" }, `Did you mean ${r.suggestion}?`);
+      use.addEventListener("click", () => {
+        email.input.value = r.suggestion;
+        clearWarn();
+        email.input.focus();
+      });
+      warn.append(" ", use);
+    }
+  };
+  // Looks for typing mistakes. Asking the internet about the part after the @ waits for the tick.
+  // The warning waits a moment too, so it doesn't push the tick box away from under a finger.
+  let turn = 0;
+  const look = async () => {
+    const mine = ++turn;
+    if (!email.input.value.trim()) return;
+    const [r] = await Promise.all([checkEmail(email.input.value, agree.checked), new Promise((ready) => setTimeout(ready, 300))]);
+    if (mine === turn && r.level !== "ok" && accepted !== r.email) showWarn(r);
+  };
+  email.input.addEventListener("input", () => {
+    turn++;
+    clearWarn();
+  });
+  email.input.addEventListener("change", look);
+  agree.addEventListener("change", () => {
+    msg.textContent = "";
+    if (agree.checked) look();
+  });
+
+  const stop = (text, input) => {
+    msg.textContent = text;
+    if (input) input.focus();
+    msg.scrollIntoView({ block: "nearest" });
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    msg.textContent = "";
+    const realName = store.cleanName(name.input.value);
+    let address = email.input.value.trim();
+    if (!realName && !address) return stop(skip ? "Type your name or email first, or skip this." : "Type your name or email first.", name.input);
+    if (!agree.checked) return stop("Please tick the box first. Without it, nothing you typed is sent.", agree);
+    busy = true;
+    go.disabled = true;
+    turn++;
+    try {
+      if (address) {
+        const r = await checkEmail(address);
+        if (r.level === "stop") {
+          showWarn(r);
+          email.input.focus();
+          return;
+        }
+        if (r.level === "warn" && accepted !== r.email) {
+          showWarn(r);
+          accepted = r.email;
+          go.textContent = "Sign anyway";
+          return;
+        }
+        address = r.email;
+      }
+      msg.textContent = "Saving...";
+      const res = await cloud.sign(state, { name: realName, email: address, agreed: PRIVACY_NOTE });
+      if (res.status === "bad_email") return stop("Please check your email.", email.input);
+      if (res.status === "deleted") {
+        store.goOffline(state);
+        renderHome();
+        return stop("Your online save was deleted, so online saving is off. You can turn it back on in Settings.", null);
+      }
+      if (res.status !== "saved") return stop("That didn't work. Please try again later.", null);
+      store.absorb(state, res.progress);
+      if (realName) state.name = realName;
+      state.details = res.details;
+      state.cloud = { ...state.cloud, pending: false, last: new Date().toISOString(), off: false };
+      store.save(state);
+      renderHome();
+      done("Signed. Thank you!");
+    } catch {
+      stop(LOST, null);
+    } finally {
+      busy = false;
+      go.disabled = false;
+    }
+  };
+  go.addEventListener("click", submit);
+
+  const el = h(
+    "div",
+    { class: "save-form", role: "group", "aria-label": "Grandpa's logbook" },
+    h("p", null, "Vivek made this course and would like to know who took part. Only he sees this. The leaderboard shows your codename."),
+    name.el,
+    email.el,
+    h("label", { class: "agree", for: agree.id }, agree, h("span", null, "I'm 18 or older. Vivek may keep what I typed here, to know who took part and to sort out cheating.")),
+    h("p", { class: "save-note" }, "You can delete it any time in Settings. More in the ", privacyLink(), "."),
+    h("p", { class: "save-note" }, "Under 18? Please leave this part empty. You don't need it to play."),
+    h("div", { class: "controls" }, go, skip),
+    msg
+  );
+  // Enter signs, and doesn't close the settings window.
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+    e.preventDefault();
+    submit();
+  });
+  return el;
+}
+
+// Shown after a finished day, until the player signs or skips.
+function saveCard() {
+  const book = h("div", { class: "logbook" });
+  const skip = smallBtn("Skip", () => {
+    state.saveSkipped = true;
+    store.save(state);
+    book.replaceChildren(h("p", { role: "status" }, "No problem. You can still sign the logbook later in Settings."));
+  });
+  book.append(
+    h("h2", null, "Sign Grandpa's logbook (optional)"),
+    signForm((text) => book.replaceChildren(h("p", { role: "status" }, text)), skip)
+  );
+  return h(
+    "div",
+    { class: "result-card save-card" },
+    h("h2", null, "Keep your progress"),
+    h("p", null, "It's saved on this device. To carry on from another phone or computer, open your save link there. Anyone who has the link can play as you, so keep it to yourself."),
+    linkBox(),
+    book
+  );
+}
+
+// The same two things in Settings.
+function renderSaveSlots(text = "") {
+  const mine = $("#link-slot");
+  const book = $("#book-slot");
+  if (!mine) return;
+  const online = state.cloud.last && !state.cloud.off;
+  $("#delete-online").hidden = !online;
+  if (state.cloud.off) {
+    mine.replaceChildren(
+      h("p", null, "Online saving is off"),
+      h("small", null, "Your progress is only saved in this browser."),
+      smallBtn("Turn it back on", () => {
+        state.cloud.off = false;
+        state.cloud.pending = true;
+        store.save(state);
+        cloud.push(state).then(() => {
+          renderHome();
+          renderSaveSlots("Online saving is on again.");
+        });
+      })
+    );
+  } else if (online || store.totals(state).done) {
+    mine.replaceChildren(h("p", null, "Play on another device"), h("small", null, "Open your save link there and carry on where you are now. Keep it to yourself: anyone who has it can play as you."), linkBox());
+  } else {
+    mine.replaceChildren();
+  }
+
+  const status = h("p", { class: "cloud-msg", role: "status" }, text);
+  const form = (open) =>
+    h("details", { class: "save-code", open }, h("summary", null, "Sign Grandpa's logbook (optional)"), signForm((t) => renderSaveSlots(t)));
+  if (state.cloud.off) {
+    book.replaceChildren(status);
+  } else if (state.details) {
+    const saved = [state.details.name && "your name", state.details.email && `your email (${state.details.email})`].filter(Boolean).join(" and ");
+    book.replaceChildren(
+      h("p", null, "You signed Grandpa's logbook"),
+      h("small", null, `Vivek can see ${saved}.`),
+      h(
+        "div",
+        { class: "controls" },
+        smallBtn("Change", () => book.replaceChildren(form(true), status)),
+        smallBtn("Delete my name and email", async () => {
+          try {
+            await cloud.forget(state);
+          } catch {
+            status.textContent = "Couldn't reach the server, so nothing was deleted. Try again in a moment.";
+            return;
+          }
+          state.details = null;
+          state.name = "";
+          store.save(state);
+          renderSaveSlots("Deleted. Your scores stay under your codename.");
+        })
+      ),
+      status
+    );
+  } else {
+    book.replaceChildren(form(false), status);
+  }
+}
+
+// This device carries on as the player behind `code`. Its own days move over to that player.
+// Returns how many days were new here, or null if nothing is saved under the code.
+async function openSave(code, data = null) {
+  data ||= await cloud.pull(code);
+  if (!data || !data.progress) return null;
+  const old = state.cloud.last && !state.cloud.off && state.saveCode !== code ? state.saveCode : null;
+  const added = store.become(state, data.progress);
+  state.saveCode = code;
+  state.details = data.details || null;
+  state.cloud = { ...state.cloud, pending: true, last: new Date().toISOString(), off: false };
+  store.save(state);
+  cloud
+    .push(state)
+    .then((ok) => (ok && old ? cloud.remove(old, true).catch(() => {}) : null))
+    .then(renderHome);
+  renderHome();
+  return added;
+}
+
+// Someone opened a save link: https://.../letslearnmorse/#save-ABCD-EFGH-JKMN
+async function checkSaveLink() {
+  if (!location.hash.startsWith("#save-")) return;
+  const code = store.cleanCode(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!cloud.enabled() || code === state.saveCode) return;
+  const dlg = $("#open-save");
+  const text = $("#open-save-text");
+  const yes = $("#open-save-yes");
+  const no = $("#open-save-no");
+  let data = null;
+  let problem = "Nothing is saved under this link yet. Finish a day on your other device, then try again.";
+  try {
+    data = code.length === 12 ? await cloud.pull(code) : null;
+  } catch {
+    problem = "Couldn't reach the server. Try the link again in a moment.";
+  }
+  const found = !!(data && data.progress);
+  const days = found ? Object.keys(data.progress.days || {}).length : 0;
+  const own = store.totals(state).done;
+  $("#open-save-title").textContent = found ? "Carry on here?" : "Save link";
+  text.textContent = found
+    ? `${data.progress.codename ? `Agent ${data.progress.codename} has` : "This player has"} finished ${days} of ${TOTAL_DAYS} days.${own ? ` The ${own} ${plural(own, "day")} already played on this device will be added.` : ""}`
+    : problem;
+  yes.hidden = !found;
+  no.textContent = found ? "Not now" : "OK";
+  no.onclick = () => dlg.close();
+  yes.onclick = async () => {
+    dlg.close();
+    await openSave(code, data);
+    lightWordmark(true);
+    $("#cta").focus({ preventScroll: true });
+  };
+  dlg.showModal();
+}
+
+function openSettings(focusLoad = false) {
+  const dlg = $("#settings");
+  syncSettingsForm();
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute("open", "");
+  if (focusLoad) {
+    $("#load-code").focus();
+    $("#load-code").scrollIntoView({ block: "center" });
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Settings, including the save code                                   */
 /* ------------------------------------------------------------------ */
 
@@ -476,7 +795,8 @@ function syncSettingsForm() {
   const cs = $("#cloud-setting");
   if (cs) {
     cs.hidden = !cloud.enabled();
-    $("#save-code").textContent = store.formatCode(state.saveCode);
+    $("#cloud-msg").textContent = "";
+    if (cloud.enabled()) renderSaveSlots();
   }
 }
 
@@ -486,9 +806,7 @@ function initSettings() {
     const t = e.target.closest ? e.target : null;
     if (!t) return;
     if (t.closest("[data-open-settings]")) {
-      syncSettingsForm();
-      if (dlg.showModal) dlg.showModal();
-      else dlg.setAttribute("open", "");
+      openSettings(!!t.closest("#carry-on"));
     } else if (t.closest("[data-sound-toggle]")) {
       state.settings.sound = !state.settings.sound;
       applySound();
@@ -509,7 +827,8 @@ function initSettings() {
     });
   }
   $("#reset-btn").addEventListener("click", () => {
-    if (!confirm("Start over? This deletes your stars, points, streak and codename on this device.")) return;
+    const online = state.cloud.last && !state.cloud.off ? `\n\nYour online save stays. To come back to it later, use this save code: ${store.formatCode(state.saveCode)}` : "";
+    if (!confirm(`Start over? This deletes your stars, points, streak and codename on this device.${online}`)) return;
     store.reset();
     try {
       sessionStorage.removeItem("llmc.intro");
@@ -517,39 +836,47 @@ function initSettings() {
     location.replace(location.pathname);
   });
   const msg = $("#cloud-msg");
-  $("#copy-code").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(store.formatCode(state.saveCode));
-      msg.textContent = "Save code copied.";
-    } catch {
-      msg.textContent = "Copy didn't work. Write the code down instead.";
-    }
-  });
   $("#load-btn").addEventListener("click", async () => {
     const code = store.cleanCode($("#load-code").value);
     if (code.length !== 12) {
-      msg.textContent = "A save code has 12 letters and numbers, like ABCD-EFGH-JKMN.";
+      msg.textContent = "Paste a save link, or type a save code like ABCD-EFGH-JKMN.";
       return;
     }
-    msg.textContent = "Loading...";
+    if (code === state.saveCode) {
+      msg.textContent = "This device already uses that save.";
+      return;
+    }
+    msg.textContent = "Opening...";
     try {
-      const data = await cloud.pull(code);
-      if (!data || !data.progress) {
-        msg.textContent = "No progress was found for that code. Check it and try again.";
+      const added = await openSave(code);
+      if (added === null) {
+        msg.textContent = "Nothing is saved under that link or code. Check it and try again.";
         return;
       }
-      const added = store.mergeDays(state, data.progress.days);
-      state.saveCode = code;
-      if (store.isSafeName(data.progress.codename)) state.codename = data.progress.codename;
-      if (data.progress.tag >= 10 && data.progress.tag <= 99) state.tag = data.progress.tag;
-      store.save(state);
-      cloud.push(state);
-      renderHome();
-      syncSettingsForm();
-      msg.textContent = added ? `Loaded! ${added} ${plural(added, "day")} added to this device.` : "Loaded. This device was already up to date.";
+      $("#load-code").value = "";
+      renderSaveSlots();
+      msg.textContent = added ? `Done! ${added} ${plural(added, "day")} added to this device.` : "Done. This device was already up to date.";
+      msg.scrollIntoView({ block: "nearest" });
     } catch {
       msg.textContent = "Couldn't reach the server. Try again in a moment.";
     }
+  });
+  $("#load-code").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    $("#load-btn").click();
+  });
+  $("#delete-online")?.addEventListener("click", async () => {
+    if (!confirm("Delete everything saved online? You leave the leaderboard, your save link stops working, and your name and email are deleted if you gave them. Your progress on this device stays.")) return;
+    try {
+      await cloud.remove(state.saveCode);
+    } catch {
+      return renderSaveSlots("Couldn't reach the server, so nothing was deleted. Try again in a moment.");
+    }
+    store.goOffline(state);
+    renderHome();
+    syncSettingsForm();
+    renderSaveSlots("Your online save is deleted.");
   });
   syncSettingsForm();
 }
@@ -833,7 +1160,7 @@ function stepCodename(step, L) {
   });
   fill();
   L.stage.append(
-    stepHead("Pick a codename", "Every radio operator has a codename. Pick the one you like best. If there's ever a leaderboard, this is the name other players see."),
+    stepHead("Pick a codename", "Every radio operator has a codename. Pick the one you like best. It's the name other players see on the leaderboard."),
     grid,
     h("div", { class: "controls" }, go, more)
   );
@@ -1832,24 +2159,35 @@ async function makeCertificate() {
   x.fillText("BLACKOUT", W / 2, 330);
   x.fillStyle = "#ffe2a1";
   x.font = '700 56px "Big Shoulders Display", sans-serif';
-  x.fillText("Certified Morse code radio operator", W / 2, 412);
+  x.fillText("Morse code course certificate", W / 2, 412);
   x.fillStyle = "#a9b1cc";
   x.font = '400 34px "Atkinson Hyperlegible Next", sans-serif';
-  x.fillText("This certifies that", W / 2, 500);
+  x.fillText("This certifies that", W / 2, state.name ? 482 : 500);
+  const agent = `Agent ${state.codename || "Unknown"}`;
   x.fillStyle = "#ffb23e";
-  x.font = '800 96px "Big Shoulders Display", sans-serif';
-  x.fillText(`Agent ${state.codename || "Unknown"}`, W / 2, 602);
+  let size = 96;
+  do x.font = `800 ${size}px "Big Shoulders Display", "Atkinson Hyperlegible Next", sans-serif`;
+  while (x.measureText(state.name || agent).width > W - 240 && (size -= 4) > 40);
+  x.fillText(state.name || agent, W / 2, state.name ? 586 : 602);
+  if (state.name) {
+    x.fillStyle = "#ffe2a1";
+    x.font = '700 38px "Big Shoulders Display", sans-serif';
+    x.fillText(agent, W / 2, 638);
+  }
   x.fillStyle = "#ece7da";
   x.font = '400 36px "Atkinson Hyperlegible Next", sans-serif';
-  x.fillText("decoded 21 days of Morse code and switched the city's lights back on.", W / 2, 680);
+  x.fillText("decoded 21 days of Morse code and switched the city's lights back on.", W / 2, state.name ? 698 : 680);
   const t = store.totals(state);
   const date = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   x.fillStyle = "#a9b1cc";
   x.font = '400 32px "Atkinson Hyperlegible Next", sans-serif';
-  x.fillText(`${t.stars} stars, ${t.points} points. ${date}.`, W / 2, 750);
+  x.fillText(`${t.stars} stars, ${t.points} points. ${date}.`, W / 2, state.name ? 762 : 750);
   x.font = '700 30px "Atkinson Hyperlegible Next", sans-serif';
   x.fillStyle = "#ffe2a1";
-  x.fillText("vivenkumarxr.com/letslearnmorse", W / 2, 880);
+  x.fillText("vivenkumarxr.com/letslearnmorse", W / 2, 858);
+  x.font = '400 26px "Atkinson Hyperlegible Next", sans-serif';
+  x.fillStyle = "#a9b1cc";
+  x.fillText("A course certificate, not a radio licence.", W / 2, 902);
   return c;
 }
 
@@ -1857,23 +2195,46 @@ function certificateCard() {
   const img = h("img", { class: "cert-img", alt: "Your BLACKOUT certificate", width: "1600", height: "1000" });
   const dl = h("button", { class: "btn btn-primary", type: "button" }, "Download certificate");
   const note = h("p", { class: "share-note", "aria-live": "polite" });
-  makeCertificate().then((c) => {
+  const name = field("Your name (optional)", "Only for the certificate. It isn't sent anywhere.", { type: "text", maxlength: 60, autocomplete: "name", value: state.name || null });
+  let canvas = null;
+  let turn = 0;
+  const draw = async () => {
+    const mine = ++turn;
+    const c = await makeCertificate();
+    if (mine !== turn) return;
+    canvas = c;
     try {
       img.src = c.toDataURL("image/png");
     } catch {}
-    dl.addEventListener("click", () => {
-      c.toBlob((blob) => {
-        if (!blob) return;
-        const a = h("a", { href: URL.createObjectURL(blob), download: "blackout-certificate.png" });
-        document.body.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        note.textContent = "Saved as blackout-certificate.png.";
-      }, "image/png");
-    });
+  };
+  name.input.addEventListener("input", () => {
+    state.name = store.cleanName(name.input.value);
+    store.save(state);
+    draw();
   });
-  return h("div", { class: "result-card cert-card" }, h("h2", null, "Your certificate"), img, h("div", { class: "controls" }, dl), note);
+  dl.addEventListener("click", () => {
+    if (!canvas) return;
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = h("a", { href: URL.createObjectURL(blob), download: "blackout-certificate.png" });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      note.textContent = "Saved as blackout-certificate.png.";
+    }, "image/png");
+  });
+  draw();
+  return h(
+    "div",
+    { class: "result-card cert-card" },
+    h("h2", null, "Your certificate"),
+    img,
+    name.el,
+    h("div", { class: "controls" }, dl),
+    note,
+    h("p", null, "Want to send Morse on a real radio? Most countries, India included, ask for an amateur radio licence first.")
+  );
 }
 
 function stepResults(step, L) {
@@ -1937,6 +2298,7 @@ function stepResults(step, L) {
       ),
       rankNote,
       L.n >= TOTAL_DAYS ? certificateCard() : null,
+      cloud.enabled() && !state.details && !state.saveSkipped && !state.cloud.off ? saveCard() : null,
       h(
         "div",
         { class: "result-grid" },
@@ -1962,7 +2324,7 @@ function stepResults(step, L) {
   if (cloud.enabled()) {
     cloud
       .push(state)
-      .then((ok) => (ok ? cloud.rank(state.saveCode) : null))
+      .then((ok) => (ok ? cloud.rank(state) : null))
       .then((rk) => {
         if (rk) rankNote.textContent = `You're number ${rk} on the leaderboard as ${store.publicName(state)}.`;
       })
@@ -1996,6 +2358,8 @@ function init() {
   $("#cta").addEventListener("click", () => openDay(Number($("#cta").dataset.day) || 1));
   addEventListener("pointerdown", unlockAudio, true);
   addEventListener("keydown", unlockAudio, true);
+  addEventListener("hashchange", checkSaveLink);
+  checkSaveLink();
   const m = location.hash.match(/^#day-(\d+)$/);
   if (m && store.isOpen(state, Number(m[1]))) {
     lightWordmark(true);
@@ -2004,7 +2368,8 @@ function init() {
     if (m) history.replaceState(null, "", location.pathname + location.search);
     playIntro();
   }
-  if (cloud.enabled() && state.cloud.pending) cloud.push(state);
+  // Send what's waiting, and bring in days finished on another device.
+  if (cloud.enabled()) cloud.push(state).then((ok) => ok && !lesson && renderHome());
   if (DEBUG) {
     window.__llmc = {
       get lesson() {

@@ -2485,13 +2485,203 @@ a {
   font-weight: 800;
   font-size: 1.3rem;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+}
+.code-row input::placeholder {
+  color: var(--mist-dim);
 }
 .cloud-msg {
   min-height: 1.3em;
   font-weight: 400 !important;
   color: var(--mist);
   font-size: 0.95rem;
+}
+
+/* ---------- save link and Grandpa's logbook ---------- */
+
+.save-card {
+  border-color: rgba(255, 178, 62, 0.45);
+  background: rgba(24, 33, 66, 0.45);
+}
+.save-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 460px;
+}
+.save-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.save-slot .save-form {
+  width: 100%;
+  margin-top: 6px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field label {
+  font-weight: 700;
+}
+.field small {
+  color: var(--mist);
+  font-size: 0.95rem;
+}
+.field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: #0a0f24;
+  color: var(--moon);
+  font: 400 1.1rem/1.2 var(--font-body);
+}
+.field input::placeholder {
+  color: var(--mist-dim);
+}
+.field input[aria-invalid="true"] {
+  border-color: var(--amber);
+}
+.logbook {
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.setting .agree {
+  font-weight: 400;
+}
+.agree input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 1px 0 0;
+  border: 2px solid var(--mist);
+  border-radius: 7px;
+  background: #0a0f24;
+  cursor: pointer;
+}
+.agree input:checked {
+  border-color: var(--amber);
+  background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1505' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+.result-card .field-warn,
+.setting .field-warn {
+  color: var(--amber-hot);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.field-warn:empty {
+  display: none;
+}
+.field-warn .link-btn {
+  padding: 4px 0;
+  color: var(--amber-hot);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.result-card .save-note,
+.setting .save-note {
+  color: var(--mist);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+.code-inline {
+  color: var(--amber-hot);
+  white-space: nowrap;
+}
+.save-form .cloud-msg:empty,
+.save-slot .cloud-msg:empty {
+  display: none;
+}
+.save-form .cloud-msg,
+.save-slot > .cloud-msg {
+  color: var(--moon);
+}
+.save-code summary {
+  padding: 10px 0;
+  color: var(--mist);
+  cursor: pointer;
+}
+.save-code[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.save-code label {
+  margin-top: 8px;
+}
+#delete-online {
+  align-self: flex-start;
+  padding-left: 0;
+}
+#open-save p {
+  color: var(--mist);
+}
+#link-slot:not(:empty) {
+  margin-bottom: 14px;
+}
+#cloud-msg {
+  min-height: 0;
+}
+#book-slot {
+  margin-top: 6px;
+}
+
+/* ---------- privacy note ---------- */
+
+.privacy {
+  max-width: 44em;
+  margin: 0 auto;
+  padding: 104px var(--gutter) 40px;
+}
+.privacy h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.8rem, 9vw, 4.6rem);
+  line-height: 1;
+}
+.privacy h2 {
+  margin: 36px 0 8px;
+  font-size: 1.3rem;
+  color: var(--amber-hot);
+}
+.privacy p + p,
+.privacy ul {
+  margin: 10px 0 0;
+}
+.privacy ul {
+  padding-left: 1.2em;
+}
+.privacy li + li {
+  margin-top: 6px;
+}
+.privacy .date {
+  margin-top: 10px;
+  color: var(--mist);
+}
+.privacy .short {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 178, 62, 0.45);
+  border-radius: 16px;
+  background: rgba(24, 33, 66, 0.45);
+}
+#carry-on .link-btn {
+  padding-left: 0;
+  color: var(--amber-hot);
 }
 .switch {
   appearance: none;
@@ -2554,7 +2744,9 @@ a {
 }
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 12px;
   margin-top: 20px;
 }
 

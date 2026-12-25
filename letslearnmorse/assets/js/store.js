@@ -1,6 +1,7 @@
 // Let's Learn Morse Code: Blackout
-// Progress lives in this browser (localStorage). When online saving is switched on
-// (see config.js), cloud.js copies it to the database too.
+// Progress lives in this browser (localStorage). When online saving is on (see config.js),
+// cloud.js keeps a copy of the progress in the database too. A real name or email only goes there
+// when an adult signs the logbook.
 
 const KEY = "llmc.v1";
 
@@ -39,7 +40,8 @@ export function makeSaveCode() {
   return s;
 }
 export const formatCode = (c) => (c || "").replace(/(.{4})(?=.)/g, "$1-");
-export const cleanCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+// Takes a save code or a whole save link.
+export const cleanCode = (c) => String(c || "").split("#save-").pop().toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 function makeId() {
   try {
@@ -54,6 +56,9 @@ function fresh() {
     v: 2,
     id: makeId(),
     codename: "",
+    name: "",
+    details: null,
+    saveSkipped: false,
     tag: 10 + rand(90),
     alias: "",
     saveCode: makeSaveCode(),
@@ -61,7 +66,7 @@ function fresh() {
     streak: { count: 0, last: null },
     checkpoint: null,
     settings: { sound: true, speed: "normal", lamp: false },
-    cloud: { pending: false, last: null },
+    cloud: { pending: false, last: null, off: false, rev: 0 },
   };
 }
 
@@ -124,6 +129,8 @@ function yesterdayKey() {
   return dateKey(d);
 }
 
+export const cleanName = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 60);
+
 export const isDone = (state, n) => !!(state.days[n] && state.days[n].done);
 
 // Days open one after another: finish a day to open the next.
@@ -164,6 +171,7 @@ export function completeDay(state, n, { points, stars, accuracy }) {
   }
   state.checkpoint = null;
   state.cloud.pending = true;
+  state.cloud.rev++;
   save(state);
   return { first, newBest: points > (prev?.best || 0), moreStars: stars > (prev?.stars || 0) };
 }
@@ -181,7 +189,7 @@ export function totals(state) {
   return { points, stars, done };
 }
 
-// Progress from another device (loaded with a save code): keep the best of both.
+// Progress from another device: keep the best of both. Returns how many days were new here.
 export function mergeDays(state, days) {
   if (!days || typeof days !== "object") return 0;
   let added = 0;
@@ -199,4 +207,34 @@ export function mergeDays(state, days) {
     };
   }
   return added;
+}
+
+// What gets saved online.
+export const progress = (state) => ({ days: state.days, streak: state.streak, codename: state.codename, tag: state.tag });
+
+// Take in the copy that came back from the database. Returns how many days were new here.
+export function absorb(state, saved) {
+  if (!saved) return 0;
+  const added = mergeDays(state, saved.days);
+  const s = saved.streak;
+  if (s && s.last && (s.last > (state.streak.last || "") || (s.last === state.streak.last && s.count > state.streak.count))) {
+    state.streak = { count: Number(s.count) || 0, last: s.last };
+  }
+  return added;
+}
+
+// This device now plays as a player who started somewhere else, codename included.
+export function become(state, saved) {
+  const added = absorb(state, saved);
+  if (isSafeName(saved.codename)) state.codename = saved.codename;
+  if (saved.tag >= 10 && saved.tag <= 99) state.tag = saved.tag;
+  return added;
+}
+
+// Nothing is saved online any more, and the old save code is no use now.
+export function goOffline(state) {
+  state.details = null;
+  state.saveCode = makeSaveCode();
+  state.cloud = { ...state.cloud, pending: false, last: null, off: true };
+  save(state);
 }

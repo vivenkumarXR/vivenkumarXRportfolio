@@ -4,7 +4,7 @@
 // Only "cold" lines (the cliffhangers) break the rule on purpose: the player sees
 // the letters they know and a "?" for the rest, and reads more of it each day.
 
-import { LETTERS, DIGITS } from "./morse.js?v=21";
+import { LETTERS, DIGITS } from "./morse.js?v=22";
 
 export const ACTS = [
   { n: 1, name: "The Dark", from: 1, to: 7 },
