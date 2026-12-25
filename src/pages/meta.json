@@ -1,0 +1,14 @@
+{
+  "/": {
+    "title": "Vivek Kumar Yadav | Digital Twin & XR Architect",
+    "description": "Vivek Kumar Yadav — Digital Twin & XR Architect working with NVIDIA Omniverse, OpenUSD and Unity. Founder of XoRphilic."
+  },
+  "/case-study/voice-ai-agent": {
+    "title": "Real-Time Interruptible Voice AI Agent | Vivek Kumar Yadav",
+    "description": "Talk to a local LLM and cut it off mid-sentence. How the agent listens, stops speaking and answers the new question."
+  },
+  "/case-study/ar-workbench": {
+    "title": "AR Workbench | Vivek Kumar Yadav",
+    "description": "Live temperature, humidity and water-level readings shown in AR with Unity, Vuforia and Firebase."
+  }
+}

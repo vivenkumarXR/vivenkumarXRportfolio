@@ -7,7 +7,7 @@ const DOMAINS = [
   { title: 'XR SOLUTION ARCHITECTURE', desc: 'Enterprise XR design — OpenXR, HoloLens, Quest, WebXR pipelines' },
   { title: 'UNITY & WEBXR', desc: 'Certified Unity dev — VR, AR, real-time 3D, performance-optimized' },
   { title: 'PHYSICAL AI & EDGE', desc: 'Local LLMs on Jetson, voice AI agents, edge inference pipelines' },
-  { title: 'DIGITAL TWIN & IOT', desc: 'Sensor-driven twins, MQTT, Firebase, real-time AR overlays' },
+  { title: 'DIGITAL TWIN & IOT', desc: 'NVIDIA Omniverse, OpenUSD, Firebase, real-time AR overlays' },
 ]
 
 export default function About() {
@@ -15,7 +15,7 @@ export default function About() {
 
   return (
     <section id="about" className="px-6 sm:px-12 lg:px-16 py-24 lg:py-32">
-      <SectionHeading index="01" kicker="Who I am" title="About" />
+      <SectionHeading index="03" kicker="Who I am" title="About" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
         {/* portrait panel */}
@@ -39,11 +39,15 @@ export default function About() {
             <img
               src="/me/vivek.png"
               alt="Vivek Kumar Yadav"
+              width={438}
+              height={397}
+              loading="lazy"
+              decoding="async"
               className="relative w-full h-auto object-contain pt-8"
               style={{ filter: 'grayscale(0.7) contrast(1.05)' }}
             />
             <div className="relative hairline-t px-4 py-3 bg-[#0c0c0e]">
-              <span className="font-mono text-[10px] tracking-[0.25em] text-[#ccff00]">
+              <span className="font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#ccff00]">
                 VIVEK KUMAR YADAV
               </span>
             </div>
@@ -66,7 +70,7 @@ export default function About() {
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-px bg-[rgba(242,240,234,0.09)] border border-[rgba(242,240,234,0.09)]">
             {DOMAINS.map((d, i) => (
               <div key={d.title} className="bg-[#050505] p-5 hover:bg-[#0c0c0e] transition-colors">
-                <span className="font-mono text-[10px] text-[#ccff00] tracking-widest">
+                <span className="font-mono text-xs lg:text-[10px] text-[#ccff00] tracking-widest">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-2 font-mono text-xs tracking-[0.15em] text-[#f2f0ea]">{d.title}</h3>
@@ -80,10 +84,14 @@ export default function About() {
             <img
               src="/xorphilic.jpg"
               alt="XoRphilic logo"
+              width={900}
+              height={900}
+              loading="lazy"
+              decoding="async"
               className="w-16 h-16 rounded-full border border-[rgba(242,240,234,0.15)] shrink-0"
             />
             <div className="flex-1">
-              <p className="font-mono text-[10px] tracking-[0.3em] text-[#ccff00] mb-1.5">COMMUNITY</p>
+              <p className="font-mono text-xs lg:text-[10px] tracking-[0.3em] text-[#ccff00] mb-1.5">COMMUNITY</p>
               <h3 className="text-lg font-bold text-[#f2f0ea]">XoRphilic</h3>
               <p className="mt-1 text-sm text-[#8a8a93] leading-relaxed">
                 Founder — student XR community · 1000+ learners mentored into XR development
@@ -94,7 +102,7 @@ export default function About() {
                 href="https://www.youtube.com/@xorphilic9923"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
+                className="tap font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
               >
                 YOUTUBE ↗
               </a>
@@ -102,7 +110,7 @@ export default function About() {
                 href="https://www.linkedin.com/company/47589530/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
+                className="tap font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
               >
                 LINKEDIN ↗
               </a>
@@ -110,7 +118,7 @@ export default function About() {
                 href="https://www.instagram.com/xorphilic/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
+                className="tap font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
               >
                 INSTAGRAM ↗
               </a>
@@ -119,18 +127,18 @@ export default function About() {
 
           {/* certifications strip */}
           <div className="mt-10">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-[#8a8a93] mb-4">
+            <p className="font-mono text-xs lg:text-[10px] tracking-[0.3em] text-[#8a8a93] mb-4">
               CERTIFICATIONS
             </p>
             <div className="flex flex-col">
               {certifications.map((c) => (
                 <div
                   key={c.title}
-                  className="flex items-baseline justify-between gap-4 py-2.5 hairline-b font-mono text-[11px] sm:text-xs"
+                  className="flex items-baseline justify-between gap-4 py-2.5 hairline-b font-mono text-xs"
                 >
                   <span className="text-[#f2f0ea]">{c.title}</span>
                   <span className="text-[#8a8a93] whitespace-nowrap">
-                    {c.issuer} · {c.year}
+                    {c.year ? `${c.issuer} · ${c.year}` : c.issuer}
                   </span>
                 </div>
               ))}

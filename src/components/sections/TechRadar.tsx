@@ -19,7 +19,7 @@ export default function TechRadar() {
         {RING_LABELS.map((label, i) => (
           <div key={label} className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full" style={{ background: RING_COLORS[i] }} />
-            <span className="font-mono text-[10px] tracking-[0.2em] text-[#8a8a93]">{label}</span>
+            <span className="font-mono text-xs lg:text-[10px] tracking-[0.2em] text-[#8a8a93]">{label}</span>
           </div>
         ))}
       </div>
@@ -37,7 +37,7 @@ export default function TechRadar() {
               transition={{ duration: 0.4, delay: ci * 0.06 }}
               className="bg-[#050505] p-5 hover:bg-[#0c0c0e] transition-colors"
             >
-              <h3 className="font-mono text-[11px] tracking-[0.2em] text-[#ccff00] mb-5">
+              <h3 className="font-mono text-xs lg:text-[11px] tracking-[0.2em] text-[#ccff00] mb-5">
                 {cat.toUpperCase()}
               </h3>
               <div className="space-y-2.5">
@@ -75,7 +75,7 @@ export default function TechRadar() {
         <div className="w-full max-w-xl mx-auto h-[360px] sm:h-[440px]">
           <SpiderChart />
         </div>
-        <p className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93] text-center -mt-2">
+        <p className="font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93] text-center -mt-2">
           PROFICIENCY MAPPED ACROSS THE DOMAINS I BUILD IN
         </p>
       </motion.div>

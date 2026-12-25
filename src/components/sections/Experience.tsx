@@ -19,7 +19,7 @@ export default function Experience() {
           >
             {/* date */}
             <div className="md:col-span-3">
-              <span className="font-mono text-[11px] sm:text-xs tracking-[0.15em] text-[#8a8a93]">
+              <span className="font-mono text-xs tracking-[0.15em] text-[#8a8a93]">
                 {exp.date.toUpperCase()}
               </span>
             </div>

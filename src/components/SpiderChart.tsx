@@ -112,7 +112,7 @@ export default function SpiderChart() {
         })}
 
         {/* center label */}
-        <text x={cx} y={cy + 4} textAnchor="middle" fill="#ccff00" fontSize="10" fontWeight="700" opacity="0.45" fontFamily="'JetBrains Mono', monospace">
+        <text x={cx} y={cy + 4} textAnchor="middle" fill="#ccff00" fontSize="12" fontWeight="700" opacity="0.45" fontFamily="'JetBrains Mono', monospace">
           SKILL RADAR
         </text>
       </svg>

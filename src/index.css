@@ -79,6 +79,15 @@
   }
 }
 
+/* phones and tablets: give small links a finger-sized target */
+@media (max-width: 1023px) {
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 /* marquee */
 @keyframes marquee-scroll {
   from { transform: translateX(0); }
@@ -121,6 +130,6 @@
 
 /* reduced motion: kill marquee + heavy animation */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
+  .marquee-track, .live-dot { animation: none; }
   html { scroll-behavior: auto; }
 }

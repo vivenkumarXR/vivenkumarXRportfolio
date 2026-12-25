@@ -4,6 +4,7 @@ import { LanguageContext, type Lang } from './hooks/useLanguage'
 import Navbar from './components/Navbar'
 import Cursor from './components/Cursor'
 import Marquee from './components/Marquee'
+import RouteEffects from './components/RouteEffects'
 import Hero from './components/sections/Hero'
 import About from './components/sections/About'
 import Experience from './components/sections/Experience'
@@ -16,16 +17,15 @@ import Contact from './components/sections/Contact'
 
 const CaseStudyVoiceAI = lazy(() => import('./pages/CaseStudyVoiceAI'))
 const CaseStudyARWorkbench = lazy(() => import('./pages/CaseStudyARWorkbench'))
-const CaseStudyOmanXR = lazy(() => import('./pages/CaseStudyOmanXR'))
 
 function HomePage() {
   return (
     <div className="relative z-10">
       <Hero />
       <Marquee />
-      <About />
-      <Experience />
       <Projects />
+      <Experience />
+      <About />
       <StepInside />
       <TheDigest />
       <Voice />
@@ -45,37 +45,39 @@ export default function App() {
           <div className="noise-overlay" aria-hidden />
           <Cursor />
           <Navbar />
-          <Suspense
-            fallback={
-              <div className="min-h-screen flex items-center justify-center">
-                <span className="font-mono text-xs tracking-[0.3em] text-[#8a8a93]">LOADING…</span>
-              </div>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/case-study/voice-ai-agent" element={<CaseStudyVoiceAI />} />
-              <Route path="/case-study/ar-workbench" element={<CaseStudyARWorkbench />} />
-              <Route path="/case-study/oman-xr-trainer" element={<CaseStudyOmanXR />} />
-              <Route
-                path="*"
-                element={
-                  <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6">
-                    <div className="text-7xl font-bold text-outline">404</div>
-                    <p className="font-mono text-xs tracking-[0.25em] text-[#8a8a93] text-center">
-                      THIS DIMENSION DOESN'T EXIST IN THE XR STACK.
-                    </p>
-                    <a
-                      href="/"
-                      className="px-6 py-3 border border-[#ccff00] text-[#ccff00] font-mono text-xs tracking-[0.2em] hover:bg-[#ccff00] hover:text-[#050505] transition-colors"
-                    >
-                      BACK TO REALITY →
-                    </a>
-                  </div>
-                }
-              />
-            </Routes>
-          </Suspense>
+          <main>
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center">
+                  <span className="font-mono text-xs tracking-[0.3em] text-[#8a8a93]">LOADING…</span>
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/case-study/voice-ai-agent" element={<CaseStudyVoiceAI />} />
+                <Route path="/case-study/ar-workbench" element={<CaseStudyARWorkbench />} />
+                <Route
+                  path="*"
+                  element={
+                    <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6">
+                      <div className="text-7xl font-bold text-outline">404</div>
+                      <p className="font-mono text-xs tracking-[0.25em] text-[#8a8a93] text-center">
+                        THIS DIMENSION DOESN'T EXIST IN THE XR STACK.
+                      </p>
+                      <a
+                        href="/"
+                        className="px-6 py-3 border border-[#ccff00] text-[#ccff00] font-mono text-xs tracking-[0.2em] hover:bg-[#ccff00] hover:text-[#050505] transition-colors"
+                      >
+                        BACK TO REALITY →
+                      </a>
+                    </div>
+                  }
+                />
+              </Routes>
+              <RouteEffects />
+            </Suspense>
+          </main>
         </div>
       </BrowserRouter>
     </LanguageContext.Provider>

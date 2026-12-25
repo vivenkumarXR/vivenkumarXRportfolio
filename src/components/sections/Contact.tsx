@@ -64,9 +64,9 @@ export default function Contact() {
         >
           <span className="font-mono text-xs text-[#ccff00] tracking-widest">07</span>
           <span className="font-mono text-xs text-[#8a8a93] tracking-[0.25em] uppercase">Contact</span>
-          <span className="ml-auto flex items-center gap-2 font-mono text-[10px] sm:text-xs tracking-[0.2em] text-[#8a8a93]">
-            <span className="live-dot inline-block w-2 h-2 rounded-full bg-[#ccff00]" />
-            AVAILABLE — Q3 2026
+          <span className="ml-auto flex items-center gap-2 font-mono text-xs tracking-[0.2em] text-[#8a8a93]">
+            <span className="live-dot inline-block shrink-0 w-2 h-2 rounded-full bg-[#ccff00]" />
+            AVAILABLE
           </span>
         </motion.div>
 
@@ -91,7 +91,7 @@ export default function Contact() {
           transition={{ duration: 0.6, delay: 0.15 }}
           className="mt-12 lg:mt-16"
         >
-          <p className="font-mono text-[10px] tracking-[0.3em] text-[#8a8a93] mb-4">
+          <p className="font-mono text-xs lg:text-[10px] tracking-[0.3em] text-[#8a8a93] mb-4">
             PICK AN INTENT — YOUR MAIL APP OPENS PRE-FILLED
           </p>
           <div className="flex flex-wrap gap-3">
@@ -117,7 +117,7 @@ export default function Contact() {
           className="mt-14 lg:mt-20 flex flex-col md:flex-row md:items-end justify-between gap-10"
         >
           <div>
-            <p className="font-mono text-[10px] tracking-[0.3em] text-[#8a8a93] mb-3">
+            <p className="font-mono text-xs lg:text-[10px] tracking-[0.3em] text-[#8a8a93] mb-3">
               OR JUST GRAB THE ADDRESS
             </p>
             <button
@@ -128,7 +128,7 @@ export default function Contact() {
               <span className="text-xl sm:text-3xl lg:text-4xl font-bold text-[#f2f0ea] group-hover:text-[#ccff00] transition-colors break-all">
                 {EMAIL}
               </span>
-              <span className="block mt-2 font-mono text-[10px] tracking-[0.25em] text-[#8a8a93]">
+              <span className="block mt-2 font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93]">
                 {copied ? (
                   <span className="text-[#ccff00]">COPIED TO CLIPBOARD ✓</span>
                 ) : (
@@ -136,7 +136,7 @@ export default function Contact() {
                 )}
               </span>
             </button>
-            <p className="mt-6 font-mono text-[10px] sm:text-[11px] tracking-[0.15em] text-[#8a8a93]">
+            <p className="mt-6 font-mono text-xs lg:text-[11px] tracking-[0.15em] text-[#8a8a93]">
               TIMEZONE — IST (UTC+5:30) · TYPICAL RESPONSE — WITHIN 48H
             </p>
           </div>
@@ -144,9 +144,15 @@ export default function Contact() {
           {/* QR → LinkedIn (for conference screens) */}
           <div className="flex items-center gap-4">
             <div className="p-3 bg-[#f2f0ea]">
-              <QRCodeSVG value={socialLinks.linkedin} size={92} bgColor="#f2f0ea" fgColor="#050505" />
+              <QRCodeSVG
+                value={socialLinks.linkedin}
+                size={92}
+                bgColor="#f2f0ea"
+                fgColor="#050505"
+                title="QR code that opens my LinkedIn profile"
+              />
             </div>
-            <p className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93] leading-relaxed">
+            <p className="font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93] leading-relaxed">
               SCAN →<br />LINKEDIN
             </p>
           </div>
@@ -163,14 +169,33 @@ export default function Contact() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
+                className="tap font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
               >
                 {s.label} ↗
               </a>
             ))}
           </div>
-          <p className="font-mono text-[10px] tracking-[0.2em] text-[#8a8a93]">
+          <p className="font-mono text-xs lg:text-[10px] lg:leading-5 tracking-[0.2em] text-[#8a8a93] md:text-right">
             © 2026 VIVEK KUMAR YADAV · <span className="text-[#ccff00]">@VIVENKUMARXR</span> EVERYWHERE · BUILT WITH REACT + THREE.JS · v2.0
+            <br />
+            GLOBE MODEL:{' '}
+            <a
+              href="https://sketchfab.com/3d-models/stylized-planet-789725db86f547fc9163b00f302c3e70"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#ccff00] transition-colors"
+            >
+              STYLIZED PLANET BY CMZW
+            </a>
+            ,{' '}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#ccff00] transition-colors"
+            >
+              CC BY 4.0
+            </a>
           </p>
         </div>
       </div>

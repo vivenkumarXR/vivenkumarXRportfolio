@@ -1,16 +1,34 @@
-# React + Vite
+# vivenkumarxr.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The source of my portfolio, [vivenkumarxr.com](https://vivenkumarxr.com). Built with React, TypeScript, Vite, Tailwind CSS and Three.js.
 
-Currently, two official plugins are available:
+## Run it on your computer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Publish it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run build
+```
 
-## Expanding the ESLint configuration
+This writes the site to `dist`. GitHub Pages serves the `gh-pages` branch, so the contents of `dist` go there.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Two things in `public` are easy to lose and are part of every build:
+
+- `CNAME` holds the domain name.
+- `letslearnmorse` is the Morse code course at [vivenkumarxr.com/letslearnmorse](https://vivenkumarxr.com/letslearnmorse/).
+
+## Where things are
+
+- `src/constants/index.ts`: projects, jobs, articles, talks and certificates
+- `src/pages`: the case studies, plus `meta.json` with each page's title and description
+- `scripts/postbuild.mjs`: gives every page its own address, so links to case studies open directly
+
+## Credits
+
+- Globe: [Stylized planet](https://sketchfab.com/3d-models/stylized-planet-789725db86f547fc9163b00f302c3e70) by cmzw, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Fonts: Space Grotesk and JetBrains Mono, both under the SIL Open Font License

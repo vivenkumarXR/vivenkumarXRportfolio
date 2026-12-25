@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { speakingEvents, writings, testimonials } from '../../constants'
+import { newestCardDate, speakingEvents, writings, testimonials } from '../../constants'
 import SectionHeading from '../SectionHeading'
 import { safeUrl } from '../../utils/safeUrl'
 
@@ -9,6 +9,13 @@ interface MediumPost {
   link: string
   pubDate: string
 }
+
+/** The feed sends titles with HTML entities in them, such as &amp; */
+const decode = (html: string) =>
+  new DOMParser().parseFromString(html, 'text/html').documentElement.textContent ?? html
+
+/** rss2json sends "2026-08-31 20:14:15" in UTC */
+const toDate = (d: string) => new Date(`${d.replace(' ', 'T')}Z`)
 
 export default function Voice() {
   const [mediumPosts, setMediumPosts] = useState<MediumPost[]>([])
@@ -23,11 +30,13 @@ export default function Voice() {
         if (data.items) {
           setMediumPosts(
             data.items
+              // only posts that are newer than the cards below
+              .filter((item: { pubDate: string }) => toDate(item.pubDate) > new Date(newestCardDate))
               // links arrive via a third-party proxy — only http(s) survives
               .map((item: { title: string; link: string; pubDate: string }) => ({
-                title: item.title,
+                title: decode(item.title),
                 link: safeUrl(item.link) as string,
-                pubDate: new Date(item.pubDate).toLocaleDateString('en-US', {
+                pubDate: toDate(item.pubDate).toLocaleDateString('en-US', {
                   month: 'short',
                   year: 'numeric',
                 }),
@@ -48,7 +57,7 @@ export default function Voice() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">
         {/* ————— speaking ————— */}
         <div>
-          <p className="font-mono text-[10px] tracking-[0.3em] text-[#ccff00] mb-8">ON STAGE</p>
+          <p className="font-mono text-xs lg:text-[10px] tracking-[0.3em] text-[#ccff00] mb-8">ON STAGE</p>
           <div className="flex flex-col hairline-t">
             {speakingEvents.map((ev, i) => {
               const link = 'link' in ev ? (ev.link as string) : undefined
@@ -62,7 +71,7 @@ export default function Voice() {
                   className="py-6 hairline-b group"
                 >
                   <div className="flex items-baseline justify-between gap-4 mb-2">
-                    <span className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93]">
+                    <span className="font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93]">
                       {ev.type.toUpperCase()}
                       {ev.date && ` · ${ev.date}`}
                     </span>
@@ -71,7 +80,7 @@ export default function Voice() {
                         href={link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-[10px] tracking-[0.2em] text-[#ccff00] hover:text-[#f2f0ea] transition-colors whitespace-nowrap"
+                        className="tap font-mono text-xs lg:text-[10px] tracking-[0.2em] text-[#ccff00] hover:text-[#f2f0ea] transition-colors whitespace-nowrap"
                         data-cursor="PLAY"
                       >
                         WATCH ↗
@@ -99,12 +108,12 @@ export default function Voice() {
         {/* ————— writing ————— */}
         <div>
           <div className="flex items-baseline justify-between mb-8">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-[#ccff00]">IN WRITING</p>
+            <p className="font-mono text-xs lg:text-[10px] tracking-[0.3em] text-[#ccff00]">IN WRITING</p>
             <a
               href="https://medium.com/@vivenkumarXR"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-[10px] tracking-[0.2em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
+              className="tap font-mono text-xs lg:text-[10px] tracking-[0.2em] text-[#8a8a93] hover:text-[#ccff00] transition-colors"
             >
               MEDIUM ↗
             </a>
@@ -115,7 +124,7 @@ export default function Voice() {
             <div className="mb-8 border border-[rgba(204,255,0,0.25)] bg-[#0c0c0e] p-4">
               <div className="flex items-center gap-2 mb-3">
                 <span className="live-dot inline-block w-1.5 h-1.5 rounded-full bg-[#ccff00]" />
-                <span className="font-mono text-[10px] tracking-[0.25em] text-[#ccff00]">
+                <span className="font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#ccff00]">
                   LATEST FROM MEDIUM
                 </span>
               </div>
@@ -130,7 +139,7 @@ export default function Voice() {
                   <span className="text-sm text-[#8a8a93] group-hover:text-[#f2f0ea] transition-colors line-clamp-1">
                     {post.title}
                   </span>
-                  <span className="font-mono text-[10px] text-[#8a8a93] whitespace-nowrap">
+                  <span className="font-mono text-xs lg:text-[10px] text-[#8a8a93] whitespace-nowrap">
                     {post.pubDate}
                   </span>
                 </a>
@@ -153,10 +162,10 @@ export default function Voice() {
                 data-cursor="READ"
               >
                 <div className="flex items-baseline justify-between gap-4 mb-2">
-                  <span className="font-mono text-[10px] tracking-[0.25em] text-[#8a8a93]">
+                  <span className="font-mono text-xs lg:text-[10px] tracking-[0.25em] text-[#8a8a93]">
                     {article.date.toUpperCase()} · {article.tags.join(' / ').toUpperCase()}
                   </span>
-                  <span className="font-mono text-[10px] text-[#8a8a93] group-hover:text-[#ccff00] transition-colors">
+                  <span className="font-mono text-xs lg:text-[10px] text-[#8a8a93] group-hover:text-[#ccff00] transition-colors">
                     ↗
                   </span>
                 </div>
@@ -183,7 +192,7 @@ export default function Voice() {
           <blockquote className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-light text-[#f2f0ea] leading-snug">
             {quote.testimonial}
           </blockquote>
-          <figcaption className="mt-6 font-mono text-[11px] tracking-[0.25em] text-[#8a8a93]">
+          <figcaption className="mt-6 font-mono text-xs lg:text-[11px] tracking-[0.25em] text-[#8a8a93]">
             {quote.name.toUpperCase()} — {quote.role.toUpperCase()} · {quote.company.toUpperCase()}
           </figcaption>
         </motion.figure>

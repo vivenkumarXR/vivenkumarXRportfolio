@@ -1,7 +1,7 @@
 export const navLinks = [
-  { id: 'about', title: 'About' },
-  { id: 'experience', title: 'Experience' },
   { id: 'projects', title: 'Projects' },
+  { id: 'experience', title: 'Experience' },
+  { id: 'about', title: 'About' },
   { id: 'playground', title: 'Step Inside' },
   { id: 'voice', title: 'Voice' },
   { id: 'arsenal', title: 'Arsenal' },
@@ -18,8 +18,9 @@ export const socialLinks = {
 
 export const heroTagline = "I don't just build XR — I build Intelligent Digital Ecosystems."
 
+// `de` is kept for later: the language switch is hidden until the whole site is translated
 export const aboutText = {
-  en: `I'm an XR Solution Architect who fuses emerging technologies — Physical AI, Edge Computing, IoT, ML, and Digital Twins — with Extended Reality to build systems that don't just demo well, they ship and scale. I run local LLMs on edge hardware, build real-time voice AI agents, and architect enterprise XR solutions for industry. I'm a certified Unity developer (Programmer & VR), AWS Generative AI certified, and the founder of XoRphilic, a student XR community where I've mentored 1000+ learners. I'm also a Right to Education activist. Everywhere online, I go by @vivenkumarXR.`,
+  en: `I'm a Digital Twin & XR Architect. I work with NVIDIA Omniverse, OpenUSD and Unity, and fuse emerging technologies — Physical AI, Edge Computing, IoT, and ML — with Extended Reality to build systems that don't just demo well, they ship and scale. I also run local LLMs on edge hardware and build voice AI agents. I'm a certified Unity developer (Programmer & VR), an AWS Certified AI Practitioner, and the founder of XoRphilic, a student XR community where I've mentored 1000+ learners. I'm also a Right to Education activist. Everywhere online, I go by @vivenkumarXR.`,
   de: `Ich bin ein XR Solution Architect, der aufkommende Technologien — Physical AI, Edge Computing, IoT, ML und Digital Twins — mit Extended Reality verbindet, um Systeme zu bauen, die nicht nur gut demonstriert werden, sondern tatsächlich ausgeliefert und skaliert werden. Ich betreibe lokale LLMs auf Edge-Hardware, baue Echtzeit-Voice-KI-Agenten und entwerfe Enterprise-XR-Lösungen für die Industrie. Ich bin zertifizierter Unity-Entwickler (Programmer & VR), AWS Generative AI zertifiziert und Gründer von XoRphilic, einer studentischen XR-Community, in der ich über 1000 Lernende betreut habe. Online bin ich überall als @vivenkumarXR unterwegs.`,
 }
 
@@ -30,7 +31,8 @@ export const skills = [
   { title: 'Digital Twin & IoT', icon: 'globe' },
 ]
 
-export const certifications = [
+export const certifications: { title: string; issuer: string; year?: string }[] = [
+  { title: 'AWS Certified AI Practitioner', issuer: 'AWS' },
   { title: 'Unity Certified User: VR Developer', issuer: 'Unity / Certiport', year: '2021' },
   { title: 'Unity Certified User: Programmer', issuer: 'Unity / Certiport', year: '2021' },
   { title: 'AWS Partner: Generative AI Essentials', issuer: 'AWS', year: '2024' },
@@ -41,12 +43,12 @@ export const certifications = [
 
 export const experiences = [
   {
-    title: 'XR Solution Architect',
+    title: 'Tech Specialist - Production IT',
     company_name: 'EDAG Group',
     date: 'April 2026 — Present',
     points: [
-      'Architecting XR and digital-twin solutions for engineering and industrial use cases.',
-      'Bridging Physical AI, edge computing, and immersive tech into production-grade ecosystems.',
+      "Part of the team building EDAG's industrial metaverse platform.",
+      'Making NVIDIA Omniverse extensions for it.',
     ],
   },
   {
@@ -55,14 +57,14 @@ export const experiences = [
     date: 'April 2022 — March 2026',
     points: [
       'Led enterprise XR solution design and delivery for global clients.',
-      'Drove the Oman XR trainer program and customer interaction initiatives.',
+      'XR tutor and mentor for the Oman program.',
       'Lead developer for YOUWECAN AR.',
     ],
   },
   {
     title: 'Software Development Engineer',
     company_name: 'HoloSuit',
-    date: 'Jan 2020 — April 2022',
+    date: '2020 — April 2022',
     points: [
       'Built YOGA AR application with AI-driven feedback.',
       'Owned Unity performance optimization across products.',
@@ -87,141 +89,150 @@ export const experiences = [
   },
 ]
 
-export const projects = [
+export interface ProjectLink {
+  label: string
+  href: string
+  /** cursor label on desktop */
+  cursor: string
+  /** lime links stand out; code links stay grey */
+  accent?: boolean
+}
+
+export interface FeaturedProject {
+  name: string
+  description: string
+  tags: string[]
+  image: string
+  imageAlt: string
+  imageSize: [number, number]
+  links: ProjectLink[]
+}
+
+export const featuredProjects: FeaturedProject[] = [
+  {
+    name: "Director's Vault",
+    description:
+      'Describe a shot in plain words and it finds the clip. It searches 3,411 videos from my own archive, runs on a Jetson Orin Nano at 6–10 W, and works fully offline.',
+    tags: ['Jetson', 'Edge AI', 'Semantic search'],
+    image: '/work/directors-vault.webp',
+    imageAlt: "Six search results in Director's Vault, each with a thumbnail, a match score and a short description",
+    imageSize: [1212, 682],
+    links: [
+      {
+        label: 'READ THE STORY ↗',
+        href: 'https://medium.com/@vivenkumarXR/i-made-an-8w-computer-watch-3-411-videos-so-id-never-scrub-a-timeline-again-d7af1984999e',
+        cursor: 'READ',
+        accent: true,
+      },
+      { label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/directors-vault', cursor: 'CODE' },
+    ],
+  },
   {
     name: 'Real-Time Interruptible Voice AI Agent',
     description:
-      'A voice AI agent you can talk to and interrupt mid-response — real-time, low-latency conversational AI built for natural interaction.',
-    tags: [
-      { name: 'Voice AI', color: 'blue-text-gradient' },
-      { name: 'Real-time', color: 'green-text-gradient' },
-      { name: 'LLM', color: 'pink-text-gradient' },
+      'Talk to a local LLM and cut it off mid-sentence. It stops speaking, listens, and answers your new question.',
+    tags: ['Voice AI', 'Local LLM', 'Python'],
+    image: '/work/voice-agent.webp',
+    imageAlt: 'The voice agent listening, with a log that shows the moment it was interrupted',
+    imageSize: [960, 540],
+    links: [
+      { label: 'WATCH DEMO ↗', href: 'https://youtu.be/K5RSe_p_f7A', cursor: 'PLAY', accent: true },
+      { label: 'CASE STUDY →', href: '/case-study/voice-ai-agent', cursor: 'READ', accent: true },
+      {
+        label: 'GITHUB ↗',
+        href: 'https://github.com/vivenkumarXR/Real-Time-Interruptible-Voice-AI-Agent',
+        cursor: 'CODE',
+      },
     ],
-    source_code_link: 'https://github.com/vivenkumarXR/Real-Time-Interruptible-Voice-AI-Agent',
-    case_study_link: '/case-study/voice-ai-agent',
-    demo_link: 'https://youtu.be/K5RSe_p_f7A',
   },
   {
     name: 'VR Vault Trainer',
     description:
       'Assembling and disassembling a vault step-by-step in VR — procedural training that turns complex mechanical assembly into muscle memory.',
-    tags: [
-      { name: 'VR', color: 'blue-text-gradient' },
-      { name: 'Training', color: 'green-text-gradient' },
-      { name: 'Unity', color: 'pink-text-gradient' },
+    tags: ['VR', 'Training', 'Unity'],
+    image: '/work/vr-vault.webp',
+    imageAlt: 'A grey vault on a workbench in VR, with a power drill and loose screws beside it',
+    imageSize: [1040, 585],
+    links: [
+      { label: 'WATCH DEMO ↗', href: 'https://youtu.be/ynAnU8y7F1g', cursor: 'PLAY', accent: true },
+      { label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/ScrewUnScrew', cursor: 'CODE' },
     ],
-    demo_link: 'https://youtu.be/ynAnU8y7F1g',
-  },
-  {
-    name: 'ScribbleSense AR',
-    description:
-      'Three experimental AR projects blending computer vision, machine learning, and ARCore — drawing recognition meets augmented reality.',
-    tags: [
-      { name: 'ARCore', color: 'blue-text-gradient' },
-      { name: 'Computer Vision', color: 'green-text-gradient' },
-      { name: 'ML', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/ScribbleSense-AR',
-  },
-  {
-    name: 'SerenityVR',
-    description:
-      'A VR application for stress reduction using immersive environments and guided mindfulness techniques.',
-    tags: [
-      { name: 'VR', color: 'blue-text-gradient' },
-      { name: 'Unity', color: 'green-text-gradient' },
-      { name: 'Wellness', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/SerenityVR',
-  },
-  {
-    name: 'VR Math Game',
-    description:
-      'An immersive Unity VR experience that teaches math through interactive cube placement — learning by doing, in 3D space.',
-    tags: [
-      { name: 'VR', color: 'blue-text-gradient' },
-      { name: 'Unity', color: 'green-text-gradient' },
-      { name: 'EdTech', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/VR-Math-Game',
-  },
-  {
-    name: 'AR Workbench',
-    description:
-      'IoT incorporated with AR to give lifelike, real-time feedback to the user — physical sensors driving augmented overlays.',
-    tags: [
-      { name: 'Vuforia', color: 'blue-text-gradient' },
-      { name: 'IoT', color: 'green-text-gradient' },
-      { name: 'Firebase', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/ARWorkbench',
-    case_study_link: '/case-study/ar-workbench',
-  },
-  {
-    name: 'phobiaAR',
-    description:
-      'Leveraging AR/VR in healthcare — exposure-based experiences to help counter phobias like claustrophobia and acrophobia.',
-    tags: [
-      { name: 'AR/VR', color: 'blue-text-gradient' },
-      { name: 'Healthcare', color: 'green-text-gradient' },
-      { name: 'C#', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/phobiaAR',
-  },
-  {
-    name: 'vivenengine',
-    description:
-      'A game engine built from scratch in C++ — exploring rendering, architecture, and engine internals at the metal.',
-    tags: [
-      { name: 'C++', color: 'blue-text-gradient' },
-      { name: 'Engine Dev', color: 'green-text-gradient' },
-      { name: 'Graphics', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/vivenengine',
-  },
-  {
-    name: 'LetsFindYou',
-    description:
-      'An interactive home robot project — Physical AI meeting the real world through sensing, navigation, and interaction.',
-    tags: [
-      { name: 'Robotics', color: 'blue-text-gradient' },
-      { name: 'Physical AI', color: 'green-text-gradient' },
-      { name: 'IoT', color: 'pink-text-gradient' },
-    ],
-    source_code_link: 'https://github.com/vivenkumarXR/LetsFindYou',
-    case_study_link: '/case-study/oman-xr-trainer',
   },
 ]
 
+export const labProjects: { name: string; description: string; links: ProjectLink[] }[] = [
+  {
+    name: "Let's Learn Morse Code: Blackout",
+    description: 'A free 21-day Morse code course, told as a thriller.',
+    links: [{ label: 'PLAY →', href: '/letslearnmorse/', cursor: 'PLAY', accent: true }],
+  },
+  {
+    name: 'Home Drop',
+    description: 'Private file sharing for your home Wi-Fi, with a QR code and a password.',
+    links: [{ label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/home-drop', cursor: 'CODE' }],
+  },
+  {
+    name: 'ScribbleSense AR',
+    description: 'Three AR experiments with computer vision, machine learning and ARCore.',
+    links: [{ label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/ScribbleSense-AR', cursor: 'CODE' }],
+  },
+  {
+    name: 'AR Workbench',
+    description: 'Live temperature, humidity and water-level readings shown in AR.',
+    links: [
+      { label: 'CASE STUDY →', href: '/case-study/ar-workbench', cursor: 'READ', accent: true },
+      { label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/ARWorkbench', cursor: 'CODE' },
+    ],
+  },
+  {
+    name: 'VR Math Game',
+    description: 'Maths practice in VR: place the cubes that add up to the answer.',
+    links: [{ label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/VR-Math-Game', cursor: 'CODE' }],
+  },
+  {
+    name: 'SerenityVR',
+    description: 'A VR app for stress relief, with calm places and guided mindfulness.',
+    links: [{ label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/SerenityVR', cursor: 'CODE' }],
+  },
+  {
+    name: 'phobiaAR',
+    description: 'AR and VR experiences that help people face claustrophobia and acrophobia.',
+    links: [{ label: 'GITHUB ↗', href: 'https://github.com/vivenkumarXR/phobiaAR', cursor: 'CODE' }],
+  },
+]
+
+/** Posts on Medium newer than this show up by themselves; older ones are the cards below. */
+export const newestCardDate = '2026-08-31T23:59:59Z'
+
 export const writings = [
+  {
+    title: 'I Made an 8W Computer Watch 3,411 Videos So I’d Never Scrub a Timeline Again',
+    description: 'Building private, offline semantic video search on a Jetson Orin Nano.',
+    date: 'Aug 2026',
+    tags: ['Edge AI', 'Jetson', 'Video search'],
+    link: 'https://medium.com/@vivenkumarXR/i-made-an-8w-computer-watch-3-411-videos-so-id-never-scrub-a-timeline-again-d7af1984999e',
+  },
   {
     title: 'I Run My XR & Physical AI Digest on a $499 Box on My Desk. No Cloud.',
     description:
       'A local LLM on a Jetson Orin Nano reads the field every morning, verifies every publish date, and pushes the digest to Discord.',
     date: 'May 2026',
     tags: ['Edge AI', 'Jetson', 'Local LLM'],
-    link: 'https://medium.com/@vivenkumarXR',
+    link: 'https://medium.com/@vivenkumarXR/i-run-my-xr-physical-ai-digest-on-a-499-box-on-my-desk-no-cloud-623dc76ca87c',
+  },
+  {
+    title: "Let's understand designing in XR — Part 1",
+    description: 'Good starting guides for designing in XR, from Meta, Microsoft, Unreal and Unity.',
+    date: 'Jan 2023',
+    tags: ['XR Design'],
+    link: 'https://medium.com/@vivenkumarXR/lets-understand-designing-in-xr-part-1-1db44f314f87',
   },
   {
     title: 'No VR controller is the best controller',
     description: 'User interaction is the touchpoint that decides how interested people will be in your product.',
     date: 'Feb 2022',
     tags: ['VR', 'UX'],
-    link: 'https://medium.com/@vivenkumarXR',
-  },
-  {
-    title: "Let's understand designing in XR — Part 1",
-    description: 'A curated deep-dive into the principles of designing for extended reality.',
-    date: 'Jan 2023',
-    tags: ['XR Design'],
-    link: 'https://medium.com/@vivenkumarXR',
-  },
-  {
-    title: 'Unity Optimization Tools',
-    description: 'Low FPS? A practical tour of the tools that find and fix performance problems.',
-    date: 'Feb 2022',
-    tags: ['Unity', 'Performance'],
-    link: 'https://medium.com/@vivenkumarXR',
+    link: 'https://medium.com/@vivenkumarXR/no-vr-controller-is-the-best-controller-3b0e6bbe3c3a',
   },
 ]
 
